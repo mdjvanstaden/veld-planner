@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#23491e" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Veld &amp; Herd Planner — SA Grazing &amp; Wildlife</title>
+  <style>
+    :root {
+      --bg: #f2f5f0;
+      --surface: #ffffff;
+      --surface-alt: #f6f9f5;
+      --ink: #192218;
+      --muted: #526350;
+      --primary: #23491e;
+      --primary-hover: #1a3716;
+      --primary-soft: #e1ece0;
+      --border: #c8d4c6;
+      --danger-bg: #fee2e2;
+      --danger-ink: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+      padding-bottom: 40px;
+    }
+
+    .app-wrap { max-width: 820px; margin: 0 auto; }
+
+    header.app-header {
+      background: linear-gradient(135deg, #23491e 0%, #35662e 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(25, 34, 24, 0.12);
+    }
+    header.app-header h1 { margin: 0 0 4px; font-size: 1.35rem; letter-spacing: -0.01em; }
+    header.app-header p { margin: 0; font-size: 0.84rem; color: #dcebd9; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid #e1e8e0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(25, 34, 24, 0.04);
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--primary); margin: 0; }
+
+    details.field-help { margin-top: 10px; margin-bottom: 4px; }
+    details.field-help summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      user-select: none;
+    }
+    details.field-help summary::-webkit-details-marker { display: none; }
+
+    .info-pill-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #b5cab2;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    details.field-help[open] .info-pill-btn {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .info-panel {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--primary);
+      padding: 9px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: #243223;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
+    label.plain-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.98rem;
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #4d8345;
+      outline-offset: 1px;
+      background: #fff;
+    }
+    textarea { min-height: 64px; resize: vertical; font-size: 0.9rem; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > div { flex: 1 1 160px; }
+
+    button {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--primary-soft); color: var(--primary); }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-ink); padding: 7px 11px; font-size: 0.82rem; width: auto; margin-top: 0; }
+    .btn-danger-outline { background: #fff; color: var(--danger-ink); border: 1px solid #fca5a5; padding: 10px 12px; font-size: 0.88rem; width: auto; margin-top: 0; }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      background: var(--surface-alt);
+      border: 1px solid #dce6da;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .mini-kpi span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .mini-kpi strong { font-size: 1rem; color: var(--ink); }
+
+    .readings-box {
+      background: var(--surface-alt);
+      border: 1px solid #dce6da;
+      padding: 10px 12px;
+      border-radius: 9px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: var(--surface-alt);
+      border: 1px solid #e0e8de;
+      padding: 11px 12px;
+      border-radius: 10px;
+    }
+    .stat.highlight {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      grid-column: 1 / -1;
+    }
+    .stat.highlight span { color: #d6e8d3; }
+    .stat.highlight strong { color: #fff; font-size: 1.35rem; }
+    .stat span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .stat strong { font-size: 1.12rem; color: var(--ink); }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .status-safe { background: var(--ok-bg); color: var(--ok-ink); border-left: 4px solid #16a34a; }
+    .status-over { background: var(--danger-bg); color: var(--danger-ink); border-left: 4px solid #dc2626; }
+    .status-neutral { background: var(--surface-alt); color: #374151; border-left: 4px solid #6b7280; }
+
+    .note-box {
+      background: var(--warn-bg);
+      border-left: 4px solid #d97706;
+      color: var(--warn-ink);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .info-pill {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      margin-top: 6px;
+      margin-right: 4px;
+    }
+
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .table-scroll {
+      max-height: 340px;
+      overflow: auto;
+      border: 1px solid #e1e8e0;
+      border-radius: 9px;
+      margin-top: 8px;
+    }
+    table.species-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    table.species-table th {
+      position: sticky;
+      top: 0;
+      text-align: left;
+      background: #e9f0e8;
+      padding: 8px;
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    table.species-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #eef3ed;
+    }
+
+    .herd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid #dce5da;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+
+    .saved-item {
+      border-bottom: 1px solid #e5ebe4;
+      padding: 11px 0;
+      font-size: 0.88rem;
+    }
+    .saved-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="app-header">
+      <h1>SA Veld, Land &amp; Herd Grazing Planner</h1>
+      <p>Disk Pasture Meter, Grazable Area Deductions, Mixed Herds &amp; SA Ground Mammal Catalog (Offline Ready)</p>
+    </header>
+
+    <!-- 1. FARM / USER PROFILE -->
+    <section class="card">
+      <details class="field-help" style="margin-top:0;">
+        <summary>
+          <span>Farm / User Profile</span>
+          <span class="info-pill-btn">? Info</span>
+        </summary>
+        <div class="info-panel">
+          Create, switch, or delete local farm/user profiles on this device. Each profile keeps its own saved camps and CSV/JSON exports without needing an internet login.
+        </div>
+      </details>
+      <div class="row" style="align-items:center;">
+        <div style="flex:1 1 200px;">
+          <label style="display:none;" for="profileSelect">Active Profile</label>
+          <select id="profileSelect"></select>
+        </div>
+        <div style="flex:0 0 auto; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" style="margin-top:0; width:auto;" onclick="addProfile()">+ New Profile</button>
+          <button type="button" class="btn-danger-outline" onclick="deleteActiveProfile()">Delete Profile</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CAMP, LAND BREAKDOWN & ROTATION -->
+    <section class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">1. Camp, Land Breakdown &amp; Rotation</h2>
+      </div>
+
+      <details class="field-help" style="margin-top:0;">
+        <summary>
+          <span>Camp Name / Number</span>
+          <span class="info-pill-btn">? Info</span>
+        </summary>
+        <div class="info-panel">
+          Give the camp or post-harvest field a clear name or number so you can compare seasons and rotations.
+        </div>
+      </details>
+      <input type="text" id="campName" placeholder="e.g. Camp 4 - Rooigras Vlak / Mielieland Noord" />
+
+      <details class="field-help">
+        <summary>
+          <span>Forage Source Type</span>
+          <span class="info-pill-btn">? Info</span>
+        </summary>
+        <div class="info-panel">
+          Use <strong>Disk Pasture Meter (Veld)</strong> for natural veld or planted pasture, or <strong>Crop Residue / Stover</strong> for post-harvest stover or cover crops.
+        </div>
+      </details>
+      <select id="forageMode">
+        <option value="dpm">Disk Pasture Meter (Natural Veld / Pasture)</option>
+        <option value="stover">Crop Residue / Stover (Post-Harvest / Cover Crop)</option>
+      </select>
+
+      <div id="veldSettingsBox">
+        <details class="field-help">
+          <summary>
+            <span>South African Biome</span>
+            <span class="info-pill-btn">? Info</span>
+          </summary>
+          <div class="info-panel">
+            Select your camp's biome to apply a default grass utilization percentage (which you can still adjust manually).
+          </div>
+        </details>
+        <select id="biomeSelect">
+          <option value="savanna" data-use="45">Savanna (Bushveld / Kalahari)</option>
+          <option value="grassland" data-use="50">Grassland (Highveld / Sourveld)</option>
+          <option value="nama_karoo" data-use="35">Nama-Karoo</option>
+          <option value="succulent_karoo" data-use="30">Succulent Karoo</option>
+          <option value="albany_thicket" data-use="35">Albany Thicket</option>
+          <option value="fynbos" data-use="25">Fynbos</option>
+          <option value="indian_coastal" data-use="45">Indian Ocean Coastal Belt</option>
+          <option value="forest" data-use="25">Forest</option>
+          <option value="desert" data-use="20">Desert</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <details class="field-help">
+              <summary>
+                <span>DPM Formula</span>
+                <span class="info-pill-btn">? Info</span>
+              </summary>
+              <div class="info-panel">
+                SA Trollope calibration uses <strong>-3019 + 2260 &times; &radic;(mean cm)</strong> to estimate dry grass biomass (kg/ha).
+              </div>
+            </details>
+            <select id="formulaType">
+              <option value="trollope">SA Standard (Trollope)</option>
+              <option value="custom">Custom Slope &amp; Intercept</option>
+            </select>
+          </div>
+          <div>
+            <details class="field-help">
+              <summary>
+                <span>Grass Utilization (%)</span>
+                <span class="info-pill-btn">? Info</span>
+              </summary>
+              <div class="info-panel">
+                Share of standing grass that may be grazed while leaving protective cover and root/tuft reserves.
+              </div>
+            </details>
+            <input type="number" id="useFactor" value="45" min="5" max="100" />
+          </div>
+        </div>
+
+        <div id="customFormulaBox" style="display:none;" class="row">
+          <div>
+            <label class="plain-label" for="customA">Intercept (a)</label>
+            <input type="number" id="customA" value="-3019" />
+          </div>
+          <div>
+            <label class="plain-label" for="customB">Slope (b) for &radic;cm</label>
+            <input type="number" id="customB" value="2260" />
+          </div>
+        </div>
+      </div>
+
+      <div id="stoverSettingsBox" style="display:none;">
+        <div class="row">
+          <div>
+            <details class="field-help">
+              <summary>
+                <span>Residue Yield (kg/ha)</span>
+                <span class="info-pill-btn">? Info</span>
+              </summary>
+              <div class="info-panel">
+                Estimated dry crop stover or cover-crop yield per grazable hectare.
+              </div>
+            </details>
+            <input type="number" id="stoverKgHa" value="2500" min="0" step="50" />
+          </div>
+          <div>
+            <details class="field-help">
+              <summary>
+                <span>Stover Utilization (%)</span>
+                <span class="info-pill-btn">? Info</span>
+              </summary>
+              <div class="info-panel">
+                Share of residue consumed vs. left on the soil surface to protect ground cover (typically 35%–50%).
+              </div>
+            </details>
+            <input type="number" id="stoverUse" value="40" min="5" max="100" />
+          </div>
+        </div>
+      </div>
+
+      <details class="field-help">
+        <summary>
+          <span>Total Area &amp; Non-Grazable Deductions (ha)</span>
+          <span class="info-pill-btn">? Info</span>
+        </summary>
+        <div class="info-panel">
+          Enter <strong>Total Camp Area (ha)</strong>, then subtract <strong>Water Spots</strong> (dams, pans, vlei pools), <strong>Ungrazable Ground</strong> (rocky ridges, steep cliffs, dense bush/encroachment), and <strong>Bare Soil</strong> (hardpan/erosion/tracks/kraals).
+        </div>
+      </details>
+
+      <div class="row">
+        <div>
+          <label class="plain-label" for="totalCampHa">Total Camp Area (ha)</label>
+          <input type="number" id="totalCampHa" placeholder="e.g. 100" min="0" step="0.1" />
+        </div>
+        <div>
+          <label class="plain-label" for="waterHa">Water Spots / Dams (ha)</label>
+          <input type="number" id="waterHa" placeholder="0" min="0" step="0.1" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="plain-label" for="ungrazableHa">Ungrazable Ground (ha)</label>
+          <input type="number" id="ungrazableHa" placeholder="0" min="0" step="0.1" />
+        </div>
+        <div>
+          <label class="plain-label" for="bareSoilHa">Bare Soil / Hardpan (ha)</label>
+          <input type="number" id="bareSoilHa" placeholder="0" min="0" step="0.1" />
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="mini-kpi">
+          <span>Effective Grazable Area</span>
+          <strong id="effectiveHaText">0.0 ha</strong>
+        </div>
+        <div class="mini-kpi">
+          <span>Total Non-Grazable</span>
+          <strong id="excludedHaText">0.0 ha (0%)</strong>
+        </div>
+        <div class="mini-kpi">
+          <span>Water / Ungrazable / Bare</span>
+          <strong id="breakdownSplitText">0 / 0 / 0 ha</strong>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <details class="field-help">
+            <summary>
+              <span>Target Period (Days)</span>
+              <span class="info-pill-btn">? Info</span>
+            </summary>
+            <div class="info-panel">
+              Period over which camp LSU capacity is calculated (e.g., 365 for annual or 30–90 for a camp rotation block).
+            </div>
+          </details>
+          <input type="number" id="grazingDays" value="365" min="1" />
+        </div>
+        <div>
+          <details class="field-help">
+            <summary>
+              <span>Daily Water / LSU (L)</span>
+              <span class="info-pill-btn">? Info</span>
+            </summary>
+            <div class="info-panel">
+              Estimated water intake per LSU per day (~45 L baseline, higher in hot dry months or lactating stock).
+            </div>
+          </details>
+          <input type="number" id="waterPerLsu" value="45" min="5" max="200" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <details class="field-help">
+            <summary>
+              <span>Last Grazed Date</span>
+              <span class="info-pill-btn">? Info</span>
+            </summary>
+            <div class="info-panel">
+              Date animals last grazed this camp to track recovery rest days.
+            </div>
+          </details>
+          <input type="date" id="lastGrazedDate" />
+        </div>
+        <div>
+          <label class="plain-label">Camp Rest Since Last Grazing</label>
+          <div class="readings-box" style="margin-top:0; padding:9px 12px;">
+            <strong id="restDaysText">Not set</strong>
+          </div>
+        </div>
+      </div>
+
+      <details class="field-help">
+        <summary>
+          <span>Field Notes (Water, Licks, Health, Veld)</span>
+          <span class="info-pill-btn">? Info</span>
+        </summary>
+        <div class="info-panel">
+          Log borehole/trough repairs, salt/phosphate licks, tick dipping, or veld observations.
+        </div>
+      </details>
+      <textarea id="campNotes" placeholder="e.g. Pan full; trough float OK; phosphate lick replenished..."></textarea>
+    </section>
+
+    <!-- 3. DISK PASTURE METER DROPS -->
+    <section class="card" id="dpmCard">
+      <div class="card-title-row">
+        <h2 class="card-title">2. Disk Pasture Meter Readings</h2>
+      </div>
+      <details class="field-help" style="margin-top:0;">
+        <summary>
+          <span>Single Drop or Bulk Paste (cm)</span>
+          <span class="info-pill-btn">? Info</span>
+        </summary>
+        <div class="info-panel">
+          Enter one settling height at a time, or paste multiple numbers separated by commas/spaces (e.g., <code>12, 14.5, 11, 13</code>) and click <strong>Add</strong>.
+        </div>
+      </details>
+
+      <div class="row">
+        <input type="text" id="dropInput" placeholder="e.g. 12.5 or 11, 14, 13.5, 12" />
+        <button type="button" class="btn-primary" style="margin-top:0; width:auto; padding:0 22px;" onclick="addReading()">Add</button>
+      </div>
+
+      <div class="readings-box">
+        <div><strong>Drops Recorded:</strong> <span id="dropCount">0</span> | <strong>Mean Height:</strong> <span id="meanHeight">0.00</span> cm</div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;" id="recentDrops">No drops recorded yet</div>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn-secondary" onclick="undoDrop()">Undo Last</button>
+        <button type="button" class="btn-danger" style="margin-top:10px; width:100%;" onclick="clearDrops()">Clear Drops</button>
+      </div>
+    </section>
+
+    <!-- 4. SPECIES SEARCH, SELECTION & MIXED HERD -->
+    <section class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">3. SA Ground Mammals &amp; Mixed Camp Herd</h2>
+      </div>
+
+      <details class="field-help" style="margin-top:0;">
+        <summary>
+          <span>Search SA Grazers, Browsers &amp; Ground Mammals</span>
+          <span class="info-pill-btn">? Info</span>
+        </summary>
+        <div class="info-panel">
+          Search by English name, Afrikaans name, or feeding guild (<strong>Grazer</strong>, <strong>Mixed Feeder</strong>, <strong>Browser</strong>, or <strong>Other Ground</strong>). Non-grazing ground mammals (predators, dassies, porcupines, hares, primates) use <code>0.00</code> LSU so they don't skew grass capacity.
+        </div>
+      </details>
+
+      <label class="plain-label" for="speciesSearch">Search Species</label>
+      <input type="search" id="speciesSearch" placeholder="Search e.g. impala, rooibok, kudu, koedoe, dassie, warthog, jackal..." autocomplete="off" />
+
+      <label class="plain-label" for="speciesSelect">Select Species (<span id="speciesMatchCount">0</span> matching)</label>
+      <select id="speciesSelect">
+        <optgroup label="Livestock — Grazers &amp; Browsers">
+          <option value="cattle_lsu" data-lsu="1.00" data-guild="Grazer" data-keywords="cattle steer beef bull bees os 450kg grazer livestock">Cattle — Standard LSU (450 kg Steer / Bees)</option>
+          <option value="cattle_cow_calf" data-lsu="1.25" data-guild="Grazer" data-keywords="cattle cow calf koei kalf breeding grazer livestock">Cattle — Breeding Cow + Calf (Koei &amp; Kalf)</option>
+          <option value="cattle_dairy" data-lsu="1.35" data-guild="Grazer" data-keywords="cattle dairy milk melkkoei grazer livestock">Cattle — Dairy Cow (Melkkoei)</option>
+          <option value="sheep_merino" data-lsu="0.17" data-guild="Grazer" data-keywords="sheep merino wool mutton skaap grazer livestock">Sheep — Merino / Wool / Mutton (Skaap)</option>
+          <option value="sheep_dorper" data-lsu="0.17" data-guild="Grazer" data-keywords="sheep dorper meat hair mutton skaap grazer livestock">Sheep — Dorper / Meat Breed (Skaap)</option>
+          <option value="goat_boer" data-lsu="0.15" data-guild="Browser" data-keywords="goat boer bok browse mixed livestock">Goat — Boer Goat (Boerbok)</option>
+          <option value="goat_indigenous" data-lsu="0.13" data-guild="Browser" data-keywords="goat indigenous veld bok browse livestock">Goat — Indigenous Veld Goat (Inheemse Bok)</option>
+        </optgroup>
+
+        <optgroup label="Large Grazers &amp; Mega-Herbivores">
+          <option value="white_rhino" data-lsu="2.65" data-guild="Grazer" data-keywords="white rhino rhinoceros witrenoster grazer">White Rhinoceros (Witrenoster)</option>
+          <option value="hippo" data-lsu="2.00" data-guild="Grazer" data-keywords="hippo hippopotamus seekoei grazer">Hippopotamus (Seekoei)</option>
+          <option value="buffalo" data-lsu="1.15" data-guild="Grazer" data-keywords="buffalo cape african buffel grazer">African Buffalo (Buffel)</option>
+          <option value="plains_zebra" data-lsu="0.66" data-guild="Grazer" data-keywords="zebra plains burchell bontsebra kwagga grazer">Plains / Burchell's Zebra (Bontsebra)</option>
+          <option value="mountain_zebra" data-lsu="0.58" data-guild="Grazer" data-keywords="zebra mountain cape hartmann bergsebra grazer">Cape / Hartmann's Mountain Zebra (Bergsebra)</option>
+        </optgroup>
+
+        <optgroup label="Antelope — Grazers">
+          <option value="roan" data-lsu="0.68" data-guild="Grazer" data-keywords="roan antelope bastergemsbok grazer">Roan Antelope (Bastergemsbok)</option>
+          <option value="sable" data-lsu="0.56" data-guild="Grazer" data-keywords="sable antelope swartwitpens grazer">Sable Antelope (Swartwitpens)</option>
+          <option value="blue_wildebeest" data-lsu="0.56" data-guild="Grazer" data-keywords="wildebeest blue gnu blouwildebees grazer">Blue Wildebeest (Blouwildebees)</option>
+          <option value="waterbuck" data-lsu="0.55" data-guild="Grazer" data-keywords="waterbuck waterbok grazer">Waterbuck (Waterbok)</option>
+          <option value="gemsbok" data-lsu="0.53" data-guild="Grazer" data-keywords="gemsbok oryx gemsbok grazer">Gemsbok / Oryx (Gemsbok)</option>
+          <option value="red_hartebeest" data-lsu="0.41" data-guild="Grazer" data-keywords="hartebeest red rooihartbees grazer">Red Hartebeest (Rooihartbees)</option>
+          <option value="black_wildebeest" data-lsu="0.39" data-guild="Grazer" data-keywords="wildebeest black gnu swartwildebees grazer">Black Wildebeest (Swartwildebees)</option>
+          <option value="tsessebe" data-lsu="0.38" data-guild="Grazer" data-keywords="tsessebe basterhartbees grazer">Tsessebe (Basterhartbees)</option>
+          <option value="lechwe" data-lsu="0.32" data-guild="Grazer" data-keywords="lechwe red rooilechwe wetland grazer">Red Lechwe (Rooilechwe)</option>
+          <option value="blesbok" data-lsu="0.24" data-guild="Grazer" data-keywords="blesbok bontebok grazer">Blesbok</option>
+          <option value="bontebok" data-lsu="0.22" data-guild="Grazer" data-keywords="bontebok blesbok cape grazer">Bontebok</option>
+          <option value="common_reedbuck" data-lsu="0.22" data-guild="Grazer" data-keywords="reedbuck common rietbok grazer">Common Reedbuck (Rietbok)</option>
+          <option value="mountain_reedbuck" data-lsu="0.14" data-guild="Grazer" data-keywords="reedbuck mountain rooiribbok grazer">Mountain Reedbuck (Rooiribbok)</option>
+          <option value="oribi" data-lsu="0.08" data-guild="Grazer" data-keywords="oribi oorbietjie grazer">Oribi (Oorbietjie)</option>
+        </optgroup>
+
+        <optgroup label="Antelope &amp; Wildlife — Mixed Feeders (Grass + Browse)">
+          <option value="elephant" data-lsu="4.60" data-guild="Mixed Feeder" data-keywords="elephant african olifant mixed browser grazer">African Elephant (Olifant)</option>
+          <option value="eland" data-lsu="1.05" data-guild="Mixed Feeder" data-keywords="eland common kaapse eland mixed browser grazer">Common Eland (Eland)</option>
+          <option value="nyala" data-lsu="0.29" data-guild="Mixed Feeder" data-keywords="nyala njala mixed browser grazer">Nyala (Njala)</option>
+          <option value="impala" data-lsu="0.19" data-guild="Mixed Feeder" data-keywords="impala rooibok mixed browser grazer" selected>Impala (Rooibok)</option>
+          <option value="springbok" data-lsu="0.15" data-guild="Mixed Feeder" data-keywords="springbok springbok karoo mixed browser grazer">Springbok</option>
+          <option value="steenbok" data-lsu="0.06" data-guild="Mixed Feeder" data-keywords="steenbok steenbuck mixed browser grazer">Steenbok</option>
+        </optgroup>
+
+        <optgroup label="Antelope &amp; Wildlife — Browsers (Woody Leaves / Forbs)">
+          <option value="giraffe" data-lsu="1.75" data-guild="Browser" data-keywords="giraffe kameelperd browser">Giraffe (Kameelperd)</option>
+          <option value="black_rhino" data-lsu="1.65" data-guild="Browser" data-keywords="black rhino rhinoceros swartrenoster browser">Black Rhinoceros (Swartrenoster)</option>
+          <option value="greater_kudu" data-lsu="0.54" data-guild="Browser" data-keywords="kudu greater koedoe browser">Greater Kudu (Koedoe)</option>
+          <option value="sitatunga" data-lsu="0.28" data-guild="Browser" data-keywords="sitatunga wetland antelope browser">Sitatunga</option>
+          <option value="bushbuck" data-lsu="0.16" data-guild="Browser" data-keywords="bushbuck bosbok browser">Bushbuck (Bosbok)</option>
+          <option value="grey_rhebok" data-lsu="0.11" data-guild="Browser" data-keywords="rhebok grey vaalribbok browser">Grey Rhebok (Vaalribbok)</option>
+          <option value="common_duiker" data-lsu="0.09" data-guild="Browser" data-keywords="duiker common grey gewone duiker browser">Common / Grey Duiker (Gewone Duiker)</option>
+          <option value="red_duiker" data-lsu="0.07" data-guild="Browser" data-keywords="duiker red forest rooiduiker browser">Red Forest Duiker (Rooiduiker)</option>
+          <option value="klipspringer" data-lsu="0.07" data-guild="Browser" data-keywords="klipspringer rocky browser">Klipspringer</option>
+          <option value="sharpes_grysbok" data-lsu="0.05" data-guild="Browser" data-keywords="grysbok sharpe tropiese grysbok browser">Sharpe's Grysbok (Tropiese Grysbok)</option>
+          <option value="cape_grysbok" data-lsu="0.05" data-guild="Browser" data-keywords="grysbok cape kaapse grysbok browser">Cape Grysbok (Kaapse Grysbok)</option>
+          <option value="blue_duiker" data-lsu="0.03" data-guild="Browser" data-keywords="duiker blue blouduiker browser">Blue Duiker (Blouduiker)</option>
+          <option value="suni" data-lsu="0.03" data-guild="Browser" data-keywords="suni soenie browser">Suni (Soenie)</option>
+        </optgroup>
+
+        <optgroup label="Other SA Ground Mammals (Omnivores, Dassies, Hares, Predators &amp; Primates)">
+          <option value="warthog" data-lsu="0.16" data-guild="Other Ground" data-keywords="warthog vlakvark pig grazer ground">Warthog (Vlakvark)</option>
+          <option value="bushpig" data-lsu="0.18" data-guild="Other Ground" data-keywords="bushpig bosvark pig omnivore ground">Bushpig (Bosvark)</option>
+          <option value="aardvark" data-lsu="0.00" data-guild="Other Ground" data-keywords="aardvark antbear erdvark ground">Aardvark / Antbear (Erdvark)</option>
+          <option value="cape_porcupine" data-lsu="0.00" data-guild="Other Ground" data-keywords="porcupine ystervark ground">Cape Porcupine (Ystervark)</option>
+          <option value="rock_hyrax" data-lsu="0.02" data-guild="Other Ground" data-keywords="dassie rock hyrax klipdassie ground">Rock Hyrax / Dassie (Klipdassie)</option>
+          <option value="yellow_spotted_hyrax" data-lsu="0.02" data-guild="Other Ground" data-keywords="dassie yellow spotted hyrax geelkolbosdassie ground">Yellow-spotted Rock Dassie (Geelkolbosdassie)</option>
+          <option value="scrub_hare" data-lsu="0.01" data-guild="Other Ground" data-keywords="hare scrub vlakhaas kolhaas ground">Scrub Hare (Kolhaas)</option>
+          <option value="cape_hare" data-lsu="0.01" data-guild="Other Ground" data-keywords="hare cape vlakhaas ground">Cape Hare (Vlakhaas)</option>
+          <option value="smith_red_rock_hare" data-lsu="0.01" data-guild="Other Ground" data-keywords="hare red rock rooihaas ground">Smith's Red Rock Hare (Rooihaas)</option>
+          <option value="riverine_rabbit" data-lsu="0.01" data-guild="Other Ground" data-keywords="rabbit riverine oewerkonyn ground">Riverine Rabbit (Oewerkonyn)</option>
+          <option value="springhare" data-lsu="0.01" data-guild="Other Ground" data-keywords="springhare springhaas ground">Springhare (Springhaas)</option>
+          <option value="chacma_baboon" data-lsu="0.05" data-guild="Other Ground" data-keywords="baboon chacma bobbejaan primate ground">Chacma Baboon (Bobbejaan)</option>
+          <option value="vervet_monkey" data-lsu="0.02" data-guild="Other Ground" data-keywords="monkey vervet blouaap primate ground">Vervet Monkey (Blouaap)</option>
+          <option value="pangolin" data-lsu="0.00" data-guild="Other Ground" data-keywords="pangolin ietermagog ground">Temminck's Ground Pangolin (Ietermagog)</option>
+          <option value="honey_badger" data-lsu="0.00" data-guild="Other Ground" data-keywords="honey badger ratel carnivore ground">Honey Badger (Ratel)</option>
+          <option value="aardwolf" data-lsu="0.00" data-guild="Other Ground" data-keywords="aardwolf erdwolf carnivore ground">Aardwolf (Erdwolf)</option>
+          <option value="brown_hyena" data-lsu="0.00" data-guild="Other Ground" data-keywords="hyena brown strandwolf carnivore ground">Brown Hyena (Strandwolf)</option>
+          <option value="spotted_hyena" data-lsu="0.00" data-guild="Other Ground" data-keywords="hyena spotted gevlekte hiëna carnivore ground">Spotted Hyena (Gevlekte Hiëna)</option>
+          <option value="lion" data-lsu="0.00" data-guild="Other Ground" data-keywords="lion leeu carnivore predator ground">African Lion (Leeu)</option>
+          <option value="leopard" data-lsu="0.00" data-guild="Other Ground" data-keywords="leopard luiperd carnivore predator ground">Leopard (Luiperd)</option>
+          <option value="cheetah" data-lsu="0.00" data-guild="Other Ground" data-keywords="cheetah jagluiperd carnivore predator ground">Cheetah (Jagluiperd)</option>
+          <option value="caracal" data-lsu="0.00" data-guild="Other Ground" data-keywords="caracal lynx rooikat carnivore predator ground">Caracal / Rooikat (Rooikat)</option>
+          <option value="serval" data-lsu="0.00" data-guild="Other Ground" data-keywords="serval tierboskat carnivore predator ground">Serval (Tierboskat)</option>
+          <option value="african_wildcat" data-lsu="0.00" data-guild="Other Ground" data-keywords="wildcat african vaalboskat carnivore ground">African Wildcat (Vaalboskat)</option>
+          <option value="black_footed_cat" data-lsu="0.00" data-guild="Other Ground" data-keywords="black footed cat kleinood carnivore ground">Black-footed Cat (Kleinood)</option>
+          <option value="black_backed_jackal" data-lsu="0.00" data-guild="Other Ground" data-keywords="jackal black backed rooijakkals carnivore ground">Black-backed Jackal (Rooijakkals)</option>
+          <option value="bat_eared_fox" data-lsu="0.00" data-guild="Other Ground" data-keywords="fox bat eared bakoorjakkals carnivore ground">Bat-eared Fox (Bakoorjakkals)</option>
+          <option value="cape_fox" data-lsu="0.00" data-guild="Other Ground" data-keywords="fox cape silver silwervos carnivore ground">Cape Fox / Silver Fox (Silwervos)</option>
+          <option value="african_wild_dog" data-lsu="0.00" data-guild="Other Ground" data-keywords="wild dog painted wolf wildehond carnivore ground">African Wild Dog (Wildehond)</option>
+          <option value="meerkat" data-lsu="0.00" data-guild="Other Ground" data-keywords="meerkat suricate stokstertmeerkat ground">Meerkat / Suricate (Stokstertmeerkat)</option>
+          <option value="yellow_mongoose" data-lsu="0.00" data-guild="Other Ground" data-keywords="mongoose yellow geelmuishond ground">Yellow Mongoose (Geelmuishond)</option>
+          <option value="cape_grey_mongoose" data-lsu="0.00" data-guild="Other Ground" data-keywords="mongoose grey grysmuishond ground">Cape Grey Mongoose (Grysmuishond)</option>
+          <option value="water_mongoose" data-lsu="0.00" data-guild="Other Ground" data-keywords="mongoose water kommetjiegatmuishond ground">Water Mongoose (Kommetjiegatmuishond)</option>
+          <option value="striped_polecat" data-lsu="0.00" data-guild="Other Ground" data-keywords="polecat striped stinker muishond ground">Striped Polecat (Stinkmuishond)</option>
+          <option value="cape_clawless_otter" data-lsu="0.00" data-guild="Other Ground" data-keywords="otter clawless groototter ground">Cape Clawless Otter (Groototter)</option>
+        </optgroup>
+      </select>
+
+      <div id="speciesMeta">
+        <span class="info-pill" id="speciesLsuBadge">1 Animal = 0.19 LSU</span>
+        <span class="info-pill" id="speciesGuildBadge">Mixed Feeder</span>
+      </div>
+
+      <div class="note-box" id="browserWarning">
+        <strong>Veld Management Note:</strong> Disk pasture meters measure the <em>grass layer</em>, not woody browse. Browsers (like Kudu, Giraffe, or Bushbuck) also depend on available tree and shrub browse.
+      </div>
+
+      <div class="row" style="align-items:flex-end; margin-top:10px;">
+        <div>
+          <label class="plain-label" for="herdHeadInput">Head Count to Add to Camp Herd</label>
+          <input type="number" id="herdHeadInput" placeholder="e.g. 25" min="1" step="1" />
+        </div>
+        <div style="flex:0 0 auto;">
+          <button type="button" class="btn-secondary" style="margin-top:0; width:auto; padding:11px 14px;" onclick="addHerdGroup()">+ Add to Herd</button>
+        </div>
+      </div>
+
+      <div id="herdList"></div>
+    </section>
+
+    <!-- 5. GRAZING CAPACITY, DAYS REMAINING & ALL SPECIES TABLE -->
+    <section class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">4. Grazing Capacity &amp; Days Remaining</h2>
+      </div>
+
+      <details class="field-help" style="margin-top:0;">
+        <summary>
+          <span>How Capacity &amp; Days Left Are Calculated</span>
+          <span class="info-pill-btn">? Info</span>
+        </summary>
+        <div class="info-panel">
+          Uses <strong>10 kg dry matter per LSU per day</strong> over your <strong>Effective Grazable Area</strong>. The table below shows safe head count for species with a positive LSU grazing value based on the camp's safe LSU capacity.
+        </div>
+      </details>
+
+      <div class="result-grid">
+        <div class="stat highlight">
+          <span id="resSpeciesLabel">Single-Species Impala Capacity</span>
+          <strong id="resHeadCount">0 Head (0.0)</strong>
+        </div>
+        <div class="stat">
+          <span>Safe Camp Capacity</span>
+          <strong id="resLSU">0.0 LSU</strong>
+        </div>
+        <div class="stat">
+          <span>Stocked Herd Load</span>
+          <strong id="resStockedLSU">0.0 LSU</strong>
+        </div>
+        <div class="stat">
+          <span>Stocking Rate (Grazable)</span>
+          <strong id="resHaPerLsu">—</strong>
+        </div>
+        <div class="stat">
+          <span>Standing / Usable Forage</span>
+          <strong id="resBiomass">0 / 0 kg/ha</strong>
+        </div>
+        <div class="stat">
+          <span>Grazing Days Left (Herd)</span>
+          <strong id="resDaysLeft">—</strong>
+        </div>
+        <div class="stat">
+          <span>Est. Herd Water / Day</span>
+          <strong id="resWaterDay">0 L/day</strong>
+        </div>
+      </div>
+
+      <div id="stockStatusBanner" class="status-banner status-neutral">
+        Enter total camp area, forage readings/yield, and herd animals to evaluate stocking balance.
+      </div>
+
+      <div style="margin-top:16px; border-top:1px solid #e5ebe4; padding-top:12px;">
+        <label class="plain-label" for="tableSpeciesFilter">Species Capacity Table (Filter by Name or Guild)</label>
+        <input type="search" id="tableSpeciesFilter" placeholder="Filter table e.g. kudu, rooibok, cattle, sheep, dassie..." autocomplete="off" />
+
+        <div class="filter-chips">
+          <button type="button" class="chip-btn active" data-guild-filter="ALL" onclick="setTableGuild('ALL', this)">All</button>
+          <button type="button" class="chip-btn" data-guild-filter="Grazer" onclick="setTableGuild('Grazer', this)">Grazers</button>
+          <button type="button" class="chip-btn" data-guild-filter="Mixed Feeder" onclick="setTableGuild('Mixed Feeder', this)">Mixed Feeders</button>
+          <button type="button" class="chip-btn" data-guild-filter="Browser" onclick="setTableGuild('Browser', this)">Browsers</button>
+          <button type="button" class="chip-btn" data-guild-filter="Other Ground" onclick="setTableGuild('Other Ground', this)">Other Ground</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="species-table">
+            <thead>
+              <tr>
+                <th>Species</th>
+                <th>Guild</th>
+                <th>LSU/Head</th>
+                <th>Safe Head</th>
+              </tr>
+            </thead>
+            <tbody id="allSpeciesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="saveCamp()">Save Camp Record</button>
+    </section>
+
+    <!-- 6. SAVED CAMPS & BACKUP -->
+    <section class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">5. Saved Camps &amp; Data Backup</h2>
+      </div>
+      <div id="savedList"></div>
+
+      <div class="row" style="margin-top:10px;">
+        <button type="button" class="btn-secondary" onclick="exportCSV()">Export Profile CSV (Excel)</button>
+        <button type="button" class="btn-outline" onclick="exportJSON()">Backup Profile JSON</button>
+        <button type="button" class="btn-outline" onclick="triggerImportJSON()">Restore JSON</button>
+      </div>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+    </section>
+  </div>
+
+  <script>
+    let drops = [];
+    let herdGroups = [];
+    let profiles = ["Uncle's Farm", "Home Farm"];
+    let activeProfile = "Uncle's Farm";
+    let savedByProfile = {};
+    let allSpeciesOptions = [];
+    let tableGuildFilter = 'ALL';
+    let currentSafeLsu = 0;
+
+    try {
+      const savedProfiles = JSON.parse(localStorage.getItem('veldProfiles') || 'null');
+      if (Array.isArray(savedProfiles) && savedProfiles.length) profiles = savedProfiles;
+      activeProfile = localStorage.getItem('veldActiveProfile') || profiles[0];
+      if (!profiles.includes(activeProfile)) activeProfile = profiles[0];
+      savedByProfile = JSON.parse(localStorage.getItem('veldSavedByProfile') || '{}');
+    } catch (e) {}
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem('veldProfiles', JSON.stringify(profiles));
+        localStorage.setItem('veldActiveProfile', activeProfile);
+        localStorage.setItem('veldSavedByProfile', JSON.stringify(savedByProfile));
+      } catch (e) {}
+    }
+
+    function renderProfileSelect() {
+      const sel = document.getElementById('profileSelect');
+      sel.innerHTML = profiles.map(p =>
+        `<option value="${escapeHtml(p)}" ${p === activeProfile ? 'selected' : ''}>${escapeHtml(p)}</option>`
+      ).join('');
+    }
+
+    function addProfile() {
+      const name = prompt('Enter new farm or user profile name:');
+      if (!name) return;
+      const clean = name.trim();
+      if (!clean) return;
+      if (!profiles.includes(clean)) profiles.push(clean);
+      activeProfile = clean;
+      persistState();
+      renderProfileSelect();
+      renderSaved();
+    }
+
+    function deleteActiveProfile() {
+      if (profiles.length <= 1) {
+        alert('At least one profile must remain.');
+        return;
+      }
+      if (!confirm(`Delete profile "${activeProfile}" and its saved camp records?`)) return;
+      const idx = profiles.indexOf(activeProfile);
+      delete savedByProfile[activeProfile];
+      profiles.splice(idx, 1);
+      activeProfile = profiles[Math.max(0, idx - 1)];
+      persistState();
+      renderProfileSelect();
+      renderSaved();
+    }
+
+    function captureSpeciesCatalog() {
+      const sel = document.getElementById('speciesSelect');
+      allSpeciesOptions = Array.from(sel.options).map(opt => ({
+        value: opt.value,
+        text: opt.text,
+        lsu: opt.getAttribute('data-lsu'),
+        guild: opt.getAttribute('data-guild'),
+        group: opt.parentElement ? opt.parentElement.label : 'Species',
+        keywords: (opt.text + ' ' + (opt.getAttribute('data-guild') || '') + ' ' + (opt.getAttribute('data-keywords') || '')).toLowerCase()
+      }));
+      document.getElementById('speciesMatchCount').innerText = allSpeciesOptions.length;
+      renderAllSpeciesTable(0);
+    }
+
+    function setTableGuild(guild, btnEl) {
+      tableGuildFilter = guild;
+      document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderAllSpeciesTable(currentSafeLsu);
+    }
+
+    function renderAllSpeciesTable(safeLsu) {
+      currentSafeLsu = safeLsu;
+      const tbody = document.getElementById('allSpeciesTableBody');
+      const filterText = (document.getElementById('tableSpeciesFilter').value || '').trim().toLowerCase();
+      const terms = filterText ? filterText.split(/\s+/) : [];
+
+      const rows = allSpeciesOptions.filter(item => {
+        const guildOk = (tableGuildFilter === 'ALL') || (item.guild === tableGuildFilter);
+        const textOk = terms.every(t => item.keywords.includes(t));
+        return guildOk && textOk;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No species match that filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(item => {
+        const lsuVal = parseFloat(item.lsu) || 0;
+        const safeHeadText = lsuVal > 0
+          ? `${safeLsu > 0 ? Math.floor(safeLsu / lsuVal) : 0} Head`
+          : 'Non-grazing';
+        const cleanName = item.text.split('(')[0].split('—')[0].trim();
+        return `
+          <tr>
+            <td><strong>${escapeHtml(cleanName)}</strong></td>
+            <td>${escapeHtml(item.guild)}</td>
+            <td>${lsuVal.toFixed(2)}</td>
+            <td><strong>${safeHeadText}</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterSpeciesList() {
+      const query = document.getElementById('speciesSearch').value.trim().toLowerCase();
+      const sel = document.getElementById('speciesSelect');
+      const prevValue = sel.value;
+      const terms = query ? query.split(/\s+/) : [];
+
+      const matches = allSpeciesOptions.filter(item =>
+        terms.every(term => item.keywords.includes(term))
+      );
+
+      sel.innerHTML = '';
+      if (!matches.length) {
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.text = 'No matching species found';
+        emptyOpt.disabled = true;
+        emptyOpt.selected = true;
+        sel.appendChild(emptyOpt);
+        document.getElementById('speciesMatchCount').innerText = '0';
+        return;
+      }
+
+      const grouped = new Map();
+      matches.forEach(item => {
+        if (!grouped.has(item.group)) grouped.set(item.group, []);
+        grouped.get(item.group).push(item);
+      });
+
+      grouped.forEach((items, groupLabel) => {
+        const og = document.createElement('optgroup');
+        og.label = groupLabel;
+        items.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.value;
+          opt.text = item.text;
+          opt.setAttribute('data-lsu', item.lsu);
+          opt.setAttribute('data-guild', item.guild);
+          if (item.value === prevValue) opt.selected = true;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      });
+
+      if (!matches.some(m => m.value === prevValue) && sel.options.length > 0) {
+        sel.options[0].selected = true;
+      }
+
+      document.getElementById('speciesMatchCount').innerText = matches.length;
+      updateSpeciesMeta();
+      calculate();
+    }
+
+    function getLandBreakdown() {
+      const total = Math.max(0, parseFloat(document.getElementById('totalCampHa').value) || 0);
+      const water = Math.max(0, parseFloat(document.getElementById('waterHa').value) || 0);
+      const ungrazable = Math.max(0, parseFloat(document.getElementById('ungrazableHa').value) || 0);
+      const bare = Math.max(0, parseFloat(document.getElementById('bareSoilHa').value) || 0);
+
+      const rawExcluded = water + ungrazable + bare;
+      const effectiveHa = Math.max(0, total - rawExcluded);
+      const excludedCounted = Math.min(total, rawExcluded);
+      const excludedPct = total > 0 ? Math.round((excludedCounted / total) * 100) : 0;
+
+      document.getElementById('effectiveHaText').innerText = effectiveHa.toFixed(1) + ' ha';
+      document.getElementById('excludedHaText').innerText = `${excludedCounted.toFixed(1)} ha (${excludedPct}%)`;
+      document.getElementById('breakdownSplitText').innerText = `${water.toFixed(1)} / ${ungrazable.toFixed(1)} / ${bare.toFixed(1)} ha`;
+
+      return { total, water, ungrazable, bare, effectiveHa };
+    }
+
+    function updateRestDays() {
+      const val = document.getElementById('lastGrazedDate').value;
+      const el = document.getElementById('restDaysText');
+      if (!val) {
+        el.innerText = 'Not set';
+        return;
+      }
+      const past = new Date(val + 'T00:00:00');
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.max(0, Math.floor((today - past) / (1000 * 60 * 60 * 24)));
+      el.innerText = diffDays + (diffDays === 1 ? ' day rest' : ' days rest');
+    }
+
+    function updateSpeciesMeta() {
+      const sel = document.getElementById('speciesSelect');
+      if (!sel.options.length || sel.options[sel.selectedIndex].disabled) return;
+      const opt = sel.options[sel.selectedIndex];
+      const lsu = parseFloat(opt.getAttribute('data-lsu')) || 0;
+      const guild = opt.getAttribute('data-guild') || 'Grazer';
+      const cleanName = opt.text.split('(')[0].split('—')[0].trim();
+
+      document.getElementById('speciesLsuBadge').innerText = `1 Animal = ${lsu.toFixed(2)} LSU`;
+      document.getElementById('speciesGuildBadge').innerText = guild;
+      document.getElementById('resSpeciesLabel').innerText = lsu > 0
+        ? `Single-Species ${cleanName} Capacity`
+        : `${cleanName} (Non-Grazing Ground Mammal)`;
+      document.getElementById('browserWarning').style.display = (guild === 'Browser') ? 'block' : 'none';
+    }
+
+    function addHerdGroup() {
+      const sel = document.getElementById('speciesSelect');
+      if (!sel.options.length || sel.options[sel.selectedIndex].disabled) {
+        alert('Select a species first.');
+        return;
+      }
+      const headInput = document.getElementById('herdHeadInput');
+      const head = parseInt(headInput.value, 10);
+      if (isNaN(head) || head <= 0) {
+        alert('Enter a head count of 1 or more.');
+        return;
+      }
+      const opt = sel.options[sel.selectedIndex];
+      const lsuEach = parseFloat(opt.getAttribute('data-lsu')) || 0;
+      const name = opt.text.split('(')[0].split('—')[0].trim();
+
+      herdGroups.push({ name, head, lsuEach, totalLsu: head * lsuEach });
+      headInput.value = '';
+      renderHerdGroups();
+      calculate();
+    }
+
+    function removeHerdGroup(index) {
+      herdGroups.splice(index, 1);
+      renderHerdGroups();
+      calculate();
+    }
+
+    function renderHerdGroups() {
+      const container = document.getElementById('herdList');
+      if (!herdGroups.length) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = herdGroups.map((g, i) => `
+        <div class="herd-item">
+          <div>
+            <strong>${g.head} &times; ${escapeHtml(g.name)}</strong><br/>
+            <span style="font-size:0.78rem; color:var(--muted);">${g.totalLsu.toFixed(2)} LSU (${g.lsuEach.toFixed(2)} each)</span>
+          </div>
+          <button type="button" class="btn-danger" onclick="removeHerdGroup(${i})">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    function addReading() {
+      const input = document.getElementById('dropInput');
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const parts = raw.split(/[\s,;]+/).filter(Boolean);
+      const valid = parts.map(p => parseFloat(p)).filter(n => !isNaN(n) && n >= 0);
+
+      if (!valid.length) {
+        alert('Enter valid non-negative drop height(s) in cm.');
+        return;
+      }
+
+      drops.push(...valid);
+      input.value = '';
+      input.focus();
+      updateDropsUI();
+      calculate();
+    }
+
+    function undoDrop() {
+      drops.pop();
+      updateDropsUI();
+      calculate();
+    }
+
+    function clearDrops() {
+      if (confirm('Clear all current disk drops?')) {
+        drops = [];
+        updateDropsUI();
+        calculate();
+      }
+    }
+
+    function updateDropsUI() {
+      document.getElementById('dropCount').innerText = drops.length;
+      const mean = drops.length ? (drops.reduce((a, b) => a + b, 0) / drops.length) : 0;
+      document.getElementById('meanHeight').innerText = mean.toFixed(2);
+      const lastEight = drops.slice(-8).join(', ');
+      document.getElementById('recentDrops').innerText = drops.length ? 'Recent: ' + lastEight : 'No drops recorded yet';
+    }
+
+    function calculate() {
+      const { effectiveHa } = getLandBreakdown();
+      const mode = document.getElementById('forageMode').value;
+      const days = Math.max(1, parseFloat(document.getElementById('grazingDays').value) || 365);
+      const waterPerLsu = Math.max(0, parseFloat(document.getElementById('waterPerLsu').value) || 45);
+
+      const spSel = document.getElementById('speciesSelect');
+      let speciesLsu = 1.0;
+      if (spSel.options.length && !spSel.options[spSel.selectedIndex].disabled) {
+        speciesLsu = parseFloat(spSel.options[spSel.selectedIndex].getAttribute('data-lsu')) || 0;
+      }
+
+      let standingKgHa = 0;
+      let usableKgHa = 0;
+
+      if (mode === 'stover') {
+        standingKgHa = Math.max(0, parseFloat(document.getElementById('stoverKgHa').value) || 0);
+        const stoverUse = (parseFloat(document.getElementById('stoverUse').value) || 40) / 100;
+        usableKgHa = standingKgHa * stoverUse;
+      } else {
+        const mean = drops.length ? (drops.reduce((a, b) => a + b, 0) / drops.length) : 0;
+        const usePct = (parseFloat(document.getElementById('useFactor').value) || 45) / 100;
+        let a = -3019, b = 2260;
+        if (document.getElementById('formulaType').value === 'custom') {
+          a = parseFloat(document.getElementById('customA').value) || 0;
+          b = parseFloat(document.getElementById('customB').value) || 0;
+        }
+        standingKgHa = mean > 0 ? Math.max(0, a + b * Math.sqrt(mean)) : 0;
+        usableKgHa = standingKgHa * usePct;
+      }
+
+      const totalUsableForageKg = usableKgHa * effectiveHa;
+      const safeLsu = totalUsableForageKg / (10 * days);
+      const headCount = speciesLsu > 0 ? safeLsu / speciesLsu : 0;
+      const haPerLsuText = safeLsu > 0 ? (effectiveHa / safeLsu).toFixed(1) + ' ha/LSU' : '—';
+
+      const stockedLsu = herdGroups.reduce((sum, g) => sum + g.totalLsu, 0);
+      const dailyIntakeKg = stockedLsu * 10;
+      const daysLeft = dailyIntakeKg > 0 ? Math.floor(totalUsableForageKg / dailyIntakeKg) : null;
+      const waterDay = Math.round(stockedLsu * waterPerLsu);
+
+      document.getElementById('resBiomass').innerText = `${Math.round(standingKgHa)} / ${Math.round(usableKgHa)} kg/ha`;
+      document.getElementById('resLSU').innerText = safeLsu.toFixed(1) + ' LSU';
+      document.getElementById('resStockedLSU').innerText = stockedLsu.toFixed(1) + ' LSU';
+      document.getElementById('resHaPerLsu').innerText = haPerLsuText;
+      document.getElementById('resHeadCount').innerText = speciesLsu > 0
+        ? `${Math.floor(headCount)} Head (${headCount.toFixed(1)})`
+        : '0.00 LSU / Head (No grass intake)';
+      document.getElementById('resDaysLeft').innerText = daysLeft !== null ? (daysLeft + ' days') : '—';
+      document.getElementById('resWaterDay').innerText = waterDay + ' L/day';
+
+      renderAllSpeciesTable(safeLsu);
+
+      const banner = document.getElementById('stockStatusBanner');
+      if (stockedLsu <= 0 || totalUsableForageKg <= 0) {
+        banner.className = 'status-banner status-neutral';
+        banner.innerText = 'Enter total camp area, forage readings/yield, and herd animals to check stocking balance.';
+      } else if (stockedLsu <= safeLsu) {
+        const spare = safeLsu - stockedLsu;
+        banner.className = 'status-banner status-safe';
+        banner.innerText = `Within safe capacity (${spare.toFixed(1)} LSU buffer remaining for ${days} days across ${effectiveHa.toFixed(1)} grazable ha).`;
+      } else {
+        const excess = stockedLsu - safeLsu;
+        banner.className = 'status-banner status-over';
+        banner.innerText = `Overstocked by ${excess.toFixed(1)} LSU for a ${days}-day period (~${daysLeft} grazing days available).`;
+      }
+    }
+
+    function saveCamp() {
+      const land = getLandBreakdown();
+      const mode = document.getElementById('forageMode').value;
+      if (land.effectiveHa <= 0 || (mode === 'dpm' && drops.length === 0)) {
+        alert('Enter a positive effective grazable area and at least one disk drop (or switch to Crop Residue mode).');
+        return;
+      }
+
+      const name = document.getElementById('campName').value.trim() || 'Unnamed Camp';
+      const biomeSel = document.getElementById('biomeSelect');
+      const contextLabel = mode === 'stover'
+        ? 'Crop Residue'
+        : biomeSel.options[biomeSel.selectedIndex].text.split('(')[0].trim();
+
+      const record = {
+        date: new Date().toLocaleDateString(),
+        name,
+        context: contextLabel,
+        totalHa: land.total.toFixed(1),
+        effectiveHa: land.effectiveHa.toFixed(1),
+        waterHa: land.water.toFixed(1),
+        ungrazableHa: land.ungrazable.toFixed(1),
+        bareHa: land.bare.toFixed(1),
+        meanCm: mode === 'dpm' ? document.getElementById('meanHeight').innerText : 'N/A',
+        biomassInfo: document.getElementById('resBiomass').innerText,
+        safeLsu: document.getElementById('resLSU').innerText,
+        stockedLsu: document.getElementById('resStockedLSU').innerText,
+        haPerLsu: document.getElementById('resHaPerLsu').innerText,
+        daysLeft: document.getElementById('resDaysLeft').innerText,
+        waterDay: document.getElementById('resWaterDay').innerText,
+        lastGrazed: document.getElementById('lastGrazedDate').value || '—',
+        notes: document.getElementById('campNotes').value.trim()
+      };
+
+      if (!savedByProfile[activeProfile]) savedByProfile[activeProfile] = [];
+      savedByProfile[activeProfile].unshift(record);
+      persistState();
+      renderSaved();
+      alert(`Saved to profile "${activeProfile}".`);
+    }
+
+    function renderSaved() {
+      const container = document.getElementById('savedList');
+      const list = savedByProfile[activeProfile] || [];
+      if (!list.length) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem;">No saved camps under "${escapeHtml(activeProfile)}" yet.</div>`;
+        return;
+      }
+      container.innerHTML = list.map((c, idx) => `
+        <div class="saved-item">
+          <strong>${escapeHtml(c.name)}</strong> (${escapeHtml(c.context)}) — <strong>${escapeHtml(c.effectiveHa)} grazable ha</strong> / ${escapeHtml(c.totalHa)} total ha<br/>
+          Excluded: Water ${escapeHtml(c.waterHa)} ha | Ungrazable ${escapeHtml(c.ungrazableHa)} ha | Bare ${escapeHtml(c.bareHa)} ha<br/>
+          Forage: ${escapeHtml(c.biomassInfo)} | Safe: <strong>${escapeHtml(c.safeLsu)}</strong> | Stocked: <strong>${escapeHtml(c.stockedLsu)}</strong> (${escapeHtml(c.haPerLsu)})<br/>
+          Runway: <strong>${escapeHtml(c.daysLeft)}</strong> | Water: ${escapeHtml(c.waterDay)} | Last grazed: ${escapeHtml(c.lastGrazed)}
+          ${c.notes ? `<br/><span style="color:var(--muted); font-size:0.82rem;">Notes: ${escapeHtml(c.notes)}</span>` : ''}
+          <div style="margin-top:6px;"><button type="button" class="btn-danger" onclick="deleteCamp(${idx})">Delete</button></div>
+        </div>
+      `).join('');
+    }
+
+    function deleteCamp(index) {
+      if (!savedByProfile[activeProfile]) return;
+      savedByProfile[activeProfile].splice(index, 1);
+      persistState();
+      renderSaved();
+    }
+
+    function exportCSV() {
+      const list = savedByProfile[activeProfile] || [];
+      if (!list.length) return alert('No saved camps in this profile to export.');
+      let csv = 'Date,Profile,Camp Name,Context,Total Ha,Grazable Ha,Water Ha,Ungrazable Ha,Bare Soil Ha,Mean Height (cm),Standing/Usable (kg/ha),Safe Capacity,Stocked Herd,Stocking Rate,Grazing Days Left,Est Water/Day,Last Grazed,Notes\n';
+      list.forEach(c => {
+        csv += `"${c.date}","${activeProfile}","${c.name}","${c.context}",${c.totalHa},${c.effectiveHa},${c.waterHa},${c.ungrazableHa},${c.bareHa},"${c.meanCm}","${c.biomassInfo}","${c.safeLsu}","${c.stockedLsu}","${c.haPerLsu}","${c.daysLeft}","${c.waterDay}","${c.lastGrazed}","${(c.notes || '').replace(/"/g, '""')}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${activeProfile.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_grazing_records.csv`;
+      a.click();
+    }
+
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        profile: activeProfile,
+        records: savedByProfile[activeProfile] || []
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${activeProfile.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_backup.json`;
+      a.click();
+    }
+
+    function triggerImportJSON() {
+      document.getElementById('jsonFileInput').click();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          const importedRecords = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
+          if (!importedRecords.length) {
+            alert('No camp records found in that JSON file.');
+            return;
+          }
+          if (!savedByProfile[activeProfile]) savedByProfile[activeProfile] = [];
+          savedByProfile[activeProfile] = [...importedRecords, ...savedByProfile[activeProfile]];
+          persistState();
+          renderSaved();
+          alert(`Imported ${importedRecords.length} record(s) into "${activeProfile}".`);
+        } catch (err) {
+          alert('Could not read JSON backup file.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById('profileSelect').addEventListener('change', function() {
+      activeProfile = this.value;
+      persistState();
+      renderSaved();
+    });
+
+    document.getElementById('forageMode').addEventListener('change', function() {
+      const isStover = this.value === 'stover';
+      document.getElementById('veldSettingsBox').style.display = isStover ? 'none' : 'block';
+      document.getElementById('stoverSettingsBox').style.display = isStover ? 'block' : 'none';
+      document.getElementById('dpmCard').style.display = isStover ? 'none' : 'block';
+      calculate();
+    });
+
+    document.getElementById('biomeSelect').addEventListener('change', function() {
+      const selected = this.options[this.selectedIndex];
+      const defaultUse = selected.getAttribute('data-use');
+      if (defaultUse) document.getElementById('useFactor').value = defaultUse;
+      calculate();
+    });
+
+    document.getElementById('speciesSearch').addEventListener('input', filterSpeciesList);
+    document.getElementById('tableSpeciesFilter').addEventListener('input', () => renderAllSpeciesTable(currentSafeLsu));
+
+    document.getElementById('speciesSelect').addEventListener('change', function() {
+      updateSpeciesMeta();
+      calculate();
+    });
+
+    document.getElementById('formulaType').addEventListener('change', function() {
+      document.getElementById('customFormulaBox').style.display = this.value === 'custom' ? 'flex' : 'none';
+      calculate();
+    });
+
+    document.getElementById('lastGrazedDate').addEventListener('change', updateRestDays);
+
+    ['totalCampHa', 'waterHa', 'ungrazableHa', 'bareSoilHa', 'grazingDays', 'waterPerLsu', 'useFactor', 'customA', 'customB', 'stoverKgHa', 'stoverUse'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
+
+    document.getElementById('dropInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') addReading();
+    });
+
+    document.getElementById('herdHeadInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') addHerdGroup();
+    });
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    renderProfileSelect();
+    captureSpeciesCatalog();
+    updateSpeciesMeta();
+    updateRestDays();
+    getLandBreakdown();
+    renderSaved();
+  </script>
+</body>
+</html>
